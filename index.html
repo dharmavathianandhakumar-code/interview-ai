@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Interview Trainer AI</title>
+
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(to right,#1f4037,#99f2c8);
+    text-align:center;
+}
+
+.box{
+    background:white;
+    padding:30px;
+    margin:40px auto;
+    width:500px;
+    border-radius:15px;
+}
+
+.hidden{display:none;}
+
+input,select{
+    padding:10px;
+    margin:10px;
+    width:80%;
+}
+
+button{
+    padding:10px 20px;
+    margin:10px;
+    border:none;
+    border-radius:8px;
+    background:#333;
+    color:white;
+    cursor:pointer;
+}
+
+.large{
+    width:700px;
+}
+
+#questionBox{
+    font-size:18px;
+    margin:20px;
+    color:#333;
+}
+
+/* 🎉 Crackers */
+#celebration{
+    font-size:40px;
+    display:none;
+    animation: pop 1s infinite;
+}
+@keyframes pop{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.3);}
+    100%{transform:scale(1);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="login" class="box large">
+    <h1>Interview Trainer AI</h1>
+    <h3>Login</h3>
+    <input id="loginName" placeholder="Enter your name">
+    <br>
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- REGISTER PAGE -->
+<div id="register" class="box large hidden">
+    <h2 id="regUser"></h2>
+    <h3>Register Details</h3>
+
+    <input id="name" placeholder="Name">
+    <input id="gender" placeholder="Gender">
+    <input id="dob" type="date">
+    <input id="phone" placeholder="Phone Number">
+    <input id="profession" placeholder="Profession">
+    <input id="course" placeholder="Course">
+
+    <br>
+    <button onclick="startInterview()">Start Interview</button>
+</div>
+
+<!-- INTERVIEW PAGE -->
+<div id="interview" class="box large hidden">
+    <h2 id="welcome"></h2>
+
+    <div id="questionBox"></div>
+
+    <input id="answer" placeholder="Type your answer here">
+    <br>
+
+    <button onclick="nextQuestion()">Next</button>
+
+    <h3 id="feedback"></h3>
+
+    <!-- 🎉 Result -->
+    <h2 id="finalResult"></h2>
+    <div id="celebration">🎉🎉🎉</div>
+</div>
+
+<script>
+
+let userData = {};
+let questions = [];
+let current = 0;
+let score = 0;
+
+// 🔥 NEW FUNCTION (COURSE BASED JOB)
+function getJobFromCourse(){
+
+    let course = userData.course.toLowerCase();
+
+    if(course.includes("computer") || course.includes("it") || course.includes("bca") || course.includes("mca")){
+        return "Software Developer 💻";
+    }
+    else if(course.includes("engineering") || course.includes("mechanical")){
+        return "Engineer 🛠️";
+    }
+    else if(course.includes("commerce") || course.includes("bcom")){
+        return "Accountant 💼";
+    }
+    else if(course.includes("business") || course.includes("mba")){
+        return "Business Analyst 📊";
+    }
+    else if(course.includes("arts")){
+        return "Content Creator ✍️";
+    }
+    else if(course.includes("science")){
+        return "Lab Technician 🔬";
+    }
+    else{
+        return "Professional Executive 👨‍💼";
+    }
+}
+
+function login(){
+    let name=document.getElementById("loginName").value;
+    if(name===""){ alert("Enter name"); return; }
+
+    localStorage.setItem("user",name);
+
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("register").classList.remove("hidden");
+
+    document.getElementById("regUser").innerText="Welcome "+name;
+}
+
+function startInterview(){
+
+    userData = {
+        name: document.getElementById("name").value,
+        gender: document.getElementById("gender").value,
+        dob: document.getElementById("dob").value,
+        phone: document.getElementById("phone").value,
+        profession: document.getElementById("profession").value,
+        course: document.getElementById("course").value
+    };
+
+    if(userData.name===""){ alert("Fill all details"); return; }
+
+    generateQuestions();
+
+    document.getElementById("register").classList.add("hidden");
+    document.getElementById("interview").classList.remove("hidden");
+
+    document.getElementById("welcome").innerText=
+    "Hello "+localStorage.getItem("user");
+
+    showQuestion();
+}
+
+function generateQuestions(){
+    questions = [
+        "Tell me about yourself",
+        "Why did you choose "+userData.course+"?",
+        "What are your strengths?",
+        "What are your weaknesses?",
+        "Why should we hire you?",
+        "What is your career goal?",
+        "Describe a challenge you faced",
+        "What is teamwork?",
+        "How do you handle pressure?",
+        "Why do you want this job?",
+        "What motivates you?",
+        "Describe your leadership skills"
+    ];
+
+    questions.push("What skills are needed for "+userData.profession+"?");
+}
+
+function showQuestion(){
+    document.getElementById("questionBox").innerText = questions[current];
+}
+
+function nextQuestion(){
+
+    let ans=document.getElementById("answer").value.toLowerCase();
+
+    if(ans===""){ alert("Answer something"); return; }
+
+    let feedback="";
+
+    if(ans.length < 10){
+        feedback="❌ Answer too short. Try to explain more.";
+    }
+    else if(ans.includes("i don't know")){
+        feedback="⚠️ Be confident! Try to answer something.";
+    }
+    else{
+        feedback="✅ Good answer! Keep going 👍";
+        score++;
+    }
+
+    document.getElementById("feedback").innerText=feedback;
+
+    current++;
+
+    if(current < questions.length){
+        setTimeout(()=>{
+            document.getElementById("answer").value="";
+            document.getElementById("feedback").innerText="";
+            showQuestion();
+        },1500);
+    }
+    else{
+        let resultText="";
+
+        if(score > questions.length/2){
+
+            let job = getJobFromCourse(); // 🔥 USE HERE
+
+            resultText="🎉 Congrats "+localStorage.getItem("user")+
+            "! You are HIRED as "+job+" 😎🔥";
+
+            document.getElementById("celebration").style.display="block";
+
+        }else{
+            resultText="❌ Try Again! Improve your skills 💪";
+        }
+
+        document.getElementById("questionBox").innerText="Interview Completed!";
+        document.getElementById("finalResult").innerText=
+        resultText + " | Score: "+score+"/"+questions.length;
+    }
+}
+
+</script>
+
+</body>
+</html>
